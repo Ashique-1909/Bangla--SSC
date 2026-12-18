@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>বাংলা ১ম পত্র – এসএসসি বোর্ড প্রশ্ন</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans Bengali","Kalpurush",system-ui,sans-serif;background:#f4f7f5;color:#1b2b24;line-height:1.7}
+header{background:#006a4e;color:#fff;padding:20px 16px;text-align:center}
+header h1{font-size:1.4rem}
+header p{font-size:.9rem;opacity:.9}
+main{max-width:760px;margin:auto;padding:14px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.filters input{grid-column:1/-1}
+input,select{padding:10px;border:1px solid #c5d3cc;border-radius:8px;font:inherit;background:#fff;width:100%}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border:0;border-radius:8px;background:#dfeae4;font:inherit;cursor:pointer}
+.tabs button.on{background:#006a4e;color:#fff}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+.meta{font-size:.78rem;color:#5a6e65;margin-bottom:6px}
+.tag{background:#e6f3ed;color:#006a4e;padding:2px 8px;border-radius:12px;margin-right:4px}
+.opt{display:block;width:100%;text-align:left;margin-top:6px;padding:9px;border:1px solid #c5d3cc;border-radius:8px;background:#fff;font:inherit;cursor:pointer}
+.opt.right{background:#d6f2e3;border-color:#2e9e6b}
+.opt.wrong{background:#fbdada;border-color:#d05050}
+.ans{margin-top:8px;padding:8px;background:#fff8e1;border-radius:8px;display:none}
+.show{background:none;border:1px solid #006a4e;color:#006a4e;padding:6px 12px;border-radius:8px;margin-top:8px;cursor:pointer;font:inherit}
+.empty{text-align:center;color:#5a6e65;padding:30px}
+footer{text-align:center;font-size:.78rem;color:#5a6e65;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>বাংলা ১ম পত্র – এসএসসি প্রশ্নব্যাংক</h1>
+  <p>বোর্ড, সাল ও ধরন অনুযায়ী প্রশ্ন খুঁজুন ও অনুশীলন করুন</p>
+</header>
+<main>
+  <div class="tabs">
+    <button id="t-all" class="on">সব প্রশ্ন</button>
+    <button id="t-mcq">MCQ অনুশীলন</button>
+  </div>
+  <div class="filters">
+    <input id="q" placeholder="🔍 প্রশ্ন বা বিষয় খুঁজুন">
+    <select id="board"><option value="">সব বোর্ড</option></select>
+    <select id="year"><option value="">সব সাল</option></select>
+  </div>
+  <div id="list"></div>
+</main>
+<footer>প্রশ্নগুলো শুধু নমুনা। আসল বোর্ড প্রশ্ন DATA তালিকায় যোগ করুন।</footer>
+
+<script>
+/* ===== এখানে আসল প্রশ্ন যোগ করুন =====
+type: "mcq" বা "cq" (সৃজনশীল)
+mcq হলে: options (৪টি), answer (০-৩ সূচক)
+cq হলে: answer = নমুনা উত্তর বা নির্দেশনা */
+const DATA = [
+ {board:"ঢাকা",year:2023,type:"mcq",topic:"সাহিত্য",
+  q:"[নমুনা] বাংলাদেশের জাতীয় কবি কে?",
+  options:["রবীন্দ্রনাথ ঠাকুর","কাজী নজরুল ইসলাম","জীবনানন্দ দাশ","মাইকেল মধুসূদন দত্ত"],answer:1,
+  note:"কাজী নজরুল ইসলাম বাংলাদেশের জাতীয় কবি।"},
+ {board:"ঢাকা",year:2023,type:"mcq",topic:"সাহিত্য",
+  q:"[নমুনা] রবীন্দ্রনাথ ঠাকুর নোবেল পুরস্কার পান কত সালে?",
+  options:["১৯০৫","১৯১৩","১৯২১","১৯৩০"],answer:1,
+  note:"তিনি ১৯১৩ সালে গীতাঞ্জলির জন্য নোবেল পান।"},
+ {board:"রাজশাহী",year:2022,type:"mcq",topic:"সাধারণ",
+  q:"[নমুনা] বাংলা নববর্ষ কোন মাসে শুরু হয়?",
+  options:["চৈত্র","বৈশাখ","জ্যৈষ্ঠ","আশ্বিন"],answer:1,
+  note:"পহেলা বৈশাখে বাংলা নববর্ষ শুরু হয়।"},
+ {board:"ঢাকা",year:2023,type:"cq",topic:"সৃজনশীল",
+  q:"[নমুনা] উদ্দীপক: একজন কৃষক সারাদিন পরিশ্রম করে দেশের মানুষের খাদ্য জোগান দেন।\nক) জ্ঞানমূলক: তোমার পাঠ্যবইয়ের যেকোনো একজন লেখকের নাম লেখো।\nখ) অনুধাবনমূলক: পরিশ্রমের গুরুত্ব ব্যাখ্যা করো।\nগ) প্রয়োগমূলক: উদ্দীপকের ভাবের সাথে পাঠ্যবইয়ের কোন রচনার মিল আছে?\nঘ) উচ্চতর দক্ষতা: মূল্যায়ন করো।",
+  answer:"এখানে প্রশ্নের নমুনা উত্তর বা উত্তর-নির্দেশনা লিখুন।"},
+ {board:"কুমিল্লা",year:2021,type:"cq",topic:"সৃজনশীল",
+  q:"[নমুনা] এখানে সৃজনশীল প্রশ্নের উদ্দীপক ও ক-ঘ অংশ বসান।",
+  answer:"এখানে উত্তর বসান।"}
+];
+
+const $=id=>document.getElementById(id);
+let mode="all";
+const boards=[...new Set(DATA.map(d=>d.board))];
+const years=[...new Set(DATA.map(d=>d.year))].sort((a,b)=>b-a);
+boards.forEach(b=>$("board").add(new Option(b,b)));
+years.forEach(y=>$("year").add(new Option(y,y)));
+
+function render(){
+  const s=$("q").value.trim(),b=$("board").value,y=$("year").value;
+  const items=DATA.filter(d=>
+    (mode==="all"||d.type==="mcq")&&
+    (!b||d.board===b)&&(!y||d.year==y)&&
+    (!s||(d.q+d.topic).includes(s)));
+  const box=$("list");box.innerHTML="";
+  if(!items.length){box.innerHTML='<div class="empty">কোনো প্রশ্ন পাওয়া যায়নি</div>';return}
+  items.forEach(d=>{
+    const c=document.createElement("div");c.className="card";
+    c.innerHTML=`<div class="meta"><span class="tag">${d.board} বোর্ড</span><span class="tag">${d.year}</span><span class="tag">${d.type==="mcq"?"বহুনির্বাচনি":"সৃজনশীল"}</span></div><div style="white-space:pre-line">${d.q}</div>`;
+    if(d.type==="mcq"){
+      const note=document.createElement("div");note.className="ans";note.textContent="✔ "+d.note;
+      d.options.forEach((o,i)=>{
+        const bt=document.createElement("button");bt.className="opt";
+        bt.textContent=["ক","খ","গ","ঘ"][i]+". "+o;
+        bt.onclick=()=>{
+          c.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;
+            if(j===d.answer)x.classList.add("right");
+            else if(x===bt)x.classList.add("wrong")});
+          note.style.display="block"};
+        c.appendChild(bt)});
+      c.appendChild(note);
+    }else{
+      const a=document.createElement("div");a.className="ans";a.textContent=d.answer;
+      const bt=document.createElement("button");bt.className="show";bt.textContent="উত্তর দেখুন";
+      bt.onclick=()=>{a.style.display=a.style.display==="block"?"none":"block"};
+      c.append(bt,a);
+    }
+    box.appendChild(c);
+  });
+}
+["q","board","year"].forEach(i=>$(i).addEventListener("input",render));
+$("t-all").onclick=()=>{mode="all";$("t-all").className="on";$("t-mcq").className="";render()};
+$("t-mcq").onclick=()=>{mode="mcq";$("t-mcq").className="on";$("t-all").className="";render()};
+render();
+</script>
+</body>
+</html>
